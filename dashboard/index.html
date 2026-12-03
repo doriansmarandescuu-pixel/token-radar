@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-Token Radar · which protocol farms best next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="veil" id="veil"></div>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>Pre-Token Radar</h1>
+      <p class="tag">A protocol with TVL but no token, priced against the protocols that already trade.</p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="controls">
+  <div class="search">
+    <span class="glass" aria-hidden="true"></span>
+    <input id="q" type="search" placeholder="Search protocol, category or chain" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="segment" id="view">
+    <button data-view="all" class="on">All ranked</button>
+    <button data-view="watchlist">Watchlist</button>
+    <button data-view="early">Early</button>
+  </div>
+  <label class="pick"><span>Category</span><select id="cat"></select></label>
+  <label class="pick"><span>Chain</span><select id="chain"></select></label>
+  <label class="pick"><span>Sort</span><select id="sort">
+    <option value="value">Implied value</option>
+    <option value="farm">Farm return</option>
+    <option value="tvl">TVL</option>
+    <option value="growth">7d flow</option>
+    <option value="age">Age without a token</option>
+    <option value="prob">Launch likelihood</option>
+  </select></label>
+  <div class="count" id="count"></div>
+</section>
+
+<main>
+  <table class="board" id="board">
+    <thead>
+      <tr>
+        <th class="r">#</th>
+        <th>Protocol</th>
+        <th>Category</th>
+        <th class="r">TVL</th>
+        <th class="r">7d</th>
+        <th class="r">No token for</th>
+        <th class="r">Implied FDV</th>
+        <th class="r">Launch</th>
+        <th class="r">Farm $ on ticket</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>Nothing matches those filters.</p>
+
+  <section class="method">
+    <h2>How the value is computed</h2>
+    <p class="lead">Every number here is measured inside the snapshot, not asserted. The 758 protocols DefiLlama lists in it include <b id="m-comp"></b> that already trade with a market cap: those are the comparables, and their price of TVL is what prices everything still waiting for a token.</p>
+    <div class="cards">
+      <article>
+        <h3>1 · The multiple</h3>
+        <p>Median market cap ÷ TVL for the protocol's own category, shrunk toward the global median of <b id="m-global"></b>× so a category with four comparables cannot shout. A chain premium adjusts it by up to ±40%.</p>
+      </article>
+      <article>
+        <h3>2 · Flow and age</h3>
+        <p>The last seven days of TVL flow move the value by up to ±50%, damped. Age without a token raises it: the longer a protocol has run tokenless, the closer its own launch.</p>
+      </article>
+      <article>
+        <h3>3 · From value to money</h3>
+        <p>An implied FDV does not pay a farmer. The radar assumes 12% of it reaches users, a $1,000 ticket takes its square-root share of TVL, and multiplies by the launch likelihood. That is the <b>Farm $ / $1k</b> column.</p>
+      </article>
+    </div>
+    <table class="cats" id="cats">
+      <thead><tr><th>Category</th><th class="r">Comparables</th><th class="r">Median multiple</th><th class="r">Used</th><th class="r">Pre-token TVL</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine" id="source"></p>
+  </section>
+</main>
+
+<aside class="detail" id="detail" aria-hidden="true"></aside>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
