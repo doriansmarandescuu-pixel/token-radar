@@ -177,11 +177,6 @@
 
     const p = el('td', 'r num');
     p.append(el('span', null, share(r.launch_probability)));
-    const meter = el('span', 'meter');
-    const pi = el('i');
-    pi.style.width = `${Math.round(r.launch_probability * 44)}px`;
-    meter.append(pi);
-    p.append(meter);
     tr.append(p);
 
     const f = el('td', 'r');
@@ -215,6 +210,18 @@
 
     const vs = r.category_multiple >= R.global_multiple ? 'above' : 'below';
     d.append(el('p', 'warn', `${r.category || 'Its category'} already trades at ${r.category_multiple.toFixed(2)}× TVL across ${r.category_comparables} live comparables, ${vs} the snapshot-wide ${R.global_multiple.toFixed(2)}×. That measured price, not a guess, is where the row's multiple starts.`));
+
+    const peers = R.live.filter((x) => (x.category || 'Other') === (r.category || 'Other') && x.multiple !== null).sort((a, b) => b.multiple - a.multiple).slice(0, 3);
+    if (peers.length) {
+      d.append(el('h4', null, 'The comparables this row was priced from'));
+      const plist = el('div', 'formula');
+      for (const p of peers) {
+        const row = el('div');
+        row.append(el('span', 'lbl', `${p.name} · ${money(p.tvl_usd)} TVL `), el('span', 'val', `${p.multiple.toFixed(2)}× its TVL, live`));
+        plist.append(row);
+      }
+      d.append(plist);
+    }
 
     d.append(el('h4', null, 'The arithmetic, on this protocol'));
     const f = el('div', 'formula');

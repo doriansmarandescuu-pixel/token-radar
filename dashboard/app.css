@@ -5,8 +5,8 @@
   --line: rgba(148, 163, 184, 0.13);
   --line-2: rgba(148, 163, 184, 0.26);
   --ink: #e9eff8;
-  --muted: #9aa9bd;
-  --dim: #64748b;
+  --muted: #a9b7ca;
+  --dim: #7d8ba1;
   --mint: #5eead4;
   --mint-dim: rgba(94, 234, 212, 0.12);
   --sky: #60a5fa;
@@ -39,7 +39,7 @@ body {
   background: radial-gradient(circle at 50% 50%, var(--bg) 0 24%, transparent 25%), conic-gradient(from 200deg, var(--mint), var(--sky), var(--violet), var(--mint));
   box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.32), 0 10px 34px rgba(94, 234, 212, 0.16);
 }
-h1 { margin: 0; font-size: 20px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 650; }
+h1 { margin: 0; font-size: 22px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 650; }
 .tag { margin: 5px 0 0; color: var(--muted); font-size: 13px; max-width: 62ch; }
 .meta { text-align: right; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
 .meta b { color: var(--ink); font-weight: 600; }
@@ -110,7 +110,7 @@ main { padding: 0 40px 56px; }
 .board thead th {
   position: sticky; top: 0; z-index: 2; background: rgba(6, 10, 18, 0.94); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line-2); padding: 10px; text-align: left;
-  font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 600;
+  font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600;
 }
 .board th.r, .board td.r { text-align: right; }
 .board tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -119,7 +119,7 @@ main { padding: 0 40px 56px; }
 .board td { padding: 8px 10px; vertical-align: middle; }
 .rank { color: var(--dim); font-family: var(--mono); font-size: 12px; width: 46px; }
 .pname { font-weight: 600; }
-.pname .sub { display: block; color: var(--dim); font-size: 11px; font-weight: 400; }
+.pname .sub { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; opacity: 0.8; }
 .chip { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; background: rgba(148, 163, 184, 0.1); color: #cbd5e1; border: 1px solid var(--line); white-space: nowrap; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; }
 .num.big { font-weight: 600; }
@@ -133,6 +133,7 @@ main { padding: 0 40px 56px; }
 .farm { color: var(--amber); font-weight: 600; }
 .farm .per { color: var(--dim); font-weight: 400; font-size: 11px; margin-left: 4px; }
 .empty { color: var(--muted); padding: 30px 10px; }
+.legend { margin: -4px 40px 12px; color: var(--dim); font-size: 11.5px; }
 #book .lead, #method .lead { color: var(--muted); max-width: 92ch; margin: 4px 0 16px; }
 #book .lead b, #method .lead b { color: var(--ink); }
 
