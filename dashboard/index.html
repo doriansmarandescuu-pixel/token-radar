@@ -3,25 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pre-Token Radar · which protocol farms best next</title>
+<title>Pre-Token Radar · which protocol is worth farming next</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="veil" id="veil"></div>
+
 <header class="top">
   <div class="brand">
     <span class="mark" aria-hidden="true"></span>
     <div>
       <h1>Pre-Token Radar</h1>
-      <p class="tag">A protocol with TVL but no token, priced against the protocols that already trade.</p>
+      <p class="tag">Every protocol with TVL and no token, priced the way the market already prices its peers.</p>
     </div>
   </div>
   <div class="meta" id="meta"></div>
 </header>
 
+<section class="picks" id="picks"></section>
 <section class="kpis" id="kpis"></section>
 
-<section class="controls">
+<nav class="tabs" id="tabs">
+  <button data-tab="radar" class="on">Radar<span id="n-radar"></span></button>
+  <button data-tab="book">The comparables<span id="n-book"></span></button>
+  <button data-tab="method">Method</button>
+</nav>
+
+<section class="controls" id="controls">
   <div class="search">
     <span class="glass" aria-hidden="true"></span>
     <input id="q" type="search" placeholder="Search protocol, category or chain" autocomplete="off" spellcheck="false">
@@ -39,12 +47,12 @@
     <option value="tvl">TVL</option>
     <option value="growth">7d flow</option>
     <option value="age">Age without a token</option>
-    <option value="prob">Launch likelihood</option>
+    <option value="prob">Launch odds</option>
   </select></label>
   <div class="count" id="count"></div>
 </section>
 
-<main>
+<main id="radar">
   <table class="board" id="board">
     <thead>
       <tr>
@@ -62,26 +70,47 @@
     <tbody id="rows"></tbody>
   </table>
   <p class="empty" id="empty" hidden>Nothing matches those filters.</p>
+</main>
 
+<main id="book" hidden>
+  <p class="lead">These are the protocols whose tokens already trade, straight from the same snapshot. Their market cap ÷ TVL is the <b>price of TVL</b> this radar charges every pre-token protocol — measured, not assumed.</p>
+  <table class="board">
+    <thead><tr><th>Protocol</th><th>Category</th><th class="r">TVL</th><th class="r">Market cap</th><th class="r">Implied ÷ TVL</th></tr></thead>
+    <tbody id="bookrows"></tbody>
+  </table>
+</main>
+
+<main id="method" hidden>
   <section class="method">
     <h2>How the value is computed</h2>
-    <p class="lead">Every number here is measured inside the snapshot, not asserted. The 758 protocols DefiLlama lists in it include <b id="m-comp"></b> that already trade with a market cap: those are the comparables, and their price of TVL is what prices everything still waiting for a token.</p>
+    <p class="lead">Every number on the radar is measured inside the snapshot, not asserted. The <b id="m-comp"></b> protocols that already trade with a market cap are the comparables; their price of TVL is what prices everything still waiting for a token.</p>
+
+    <div class="formula big">
+      <div><span class="lbl">implied launch value</span> <span class="val">= TVL</span> <span class="lbl">×</span> <span class="val">category multiple</span> <span class="lbl">×</span> <span class="val">chain multiple</span> <span class="lbl">×</span> <span class="val">flow</span> <span class="lbl">×</span> <span class="val">maturity</span></div>
+      <div><span class="lbl">category multiple</span> <span class="val">= shrunk median of mcap ÷ TVL over the category's live protocols (prior: the snapshot-wide <b id="m-global"></b>×, <b id="m-k"></b> virtual observations)</span></div>
+      <div><span class="lbl">chain multiple</span> <span class="val">= the same median per chain, shrunk to 1.0 and capped to ±40%</span></div>
+      <div><span class="lbl">flow</span> <span class="val">= 1 + clamp(7d change, −50%, +100%) ÷ 2, so +20% of TVL in a week is +10% of value</span></div>
+      <div><span class="lbl">maturity</span> <span class="val">= 0.8 + 0.35 × min(days listed, 1,460) ÷ 1,460 — the longer it has run tokenless, the closer its launch</span></div>
+      <div><span class="lbl">farm $ on ticket</span> <span class="val">= implied value × 12% (the share of a launch that reaches users) × (ticket ÷ TVL) × 4 (for being early) × launch odds, capped at 5% of the pool</span></div>
+    </div>
+
     <div class="cards">
       <article>
         <h3>1 · The multiple</h3>
-        <p>Median market cap ÷ TVL for the protocol's own category, shrunk toward the global median of <b id="m-global"></b>× so a category with four comparables cannot shout. A chain premium adjusts it by up to ±40%.</p>
+        <p>A category with four comparables cannot shout: the median is shrunk toward the global median, so thin groups stay near the market and fat groups move the price. No name is special-cased.</p>
       </article>
       <article>
         <h3>2 · Flow and age</h3>
-        <p>The last seven days of TVL flow move the value by up to ±50%, damped. Age without a token raises it: the longer a protocol has run tokenless, the closer its own launch.</p>
+        <p>Seven days of TVL flow move the value by up to ±50%, damped; age without a token raises it, because a protocol that has run tokenless for years is the one closest to a snapshot.</p>
       </article>
       <article>
         <h3>3 · From value to money</h3>
-        <p>An implied FDV does not pay a farmer. The radar assumes 12% of it reaches users, a $1,000 ticket takes its square-root share of TVL, and multiplies by the launch likelihood. That is the <b>Farm $ / $1k</b> column.</p>
+        <p>An implied FDV pays nobody. The farm column turns it into what a $1,000 ticket could take, times the odds the token ever launches — the number the board is actually sorted by in <em>Farm return</em>.</p>
       </article>
     </div>
+
     <table class="cats" id="cats">
-      <thead><tr><th>Category</th><th class="r">Comparables</th><th class="r">Median multiple</th><th class="r">Used</th><th class="r">Pre-token TVL</th></tr></thead>
+      <thead><tr><th>Category</th><th class="r">Comparables</th><th class="r">Median multiple</th><th class="r">Used</th><th class="r">Pre-token protocols</th><th class="r">Pre-token TVL</th></tr></thead>
       <tbody></tbody>
     </table>
     <p class="fine" id="source"></p>
