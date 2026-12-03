@@ -1,6 +1,7 @@
-/* The radar's page. It reads window.RADAR (written by main.ts) and renders the board, the comparables
-   the model measured its multiples from, the method, a detail view per protocol, and the filters over it.
-   No network, no framework, no build step. */
+/* The radar's page. It reads window.RADAR (written by main.ts) and renders: the three picks, the four
+   headline figures, the board with its filters, the comparables the multiples were measured from, the method
+   with its category chart, and a detail view per protocol with the arithmetic of its own row. No network, no
+   framework, no build step: everything below runs from data.js. */
 (() => {
   'use strict';
   const R = window.RADAR;
@@ -305,6 +306,21 @@
   $('m-k').textContent = String(R.model.shrink_k);
   $('source').textContent = `Source: ${R.source}. The watchlist floor is ${full(R.floor_usd)} of TVL; the board carries every watchlist protocol plus the ${R.early_size} largest pre-token protocols below it. ${R.live.length} live protocols are read as comparables only.`;
   const tbody = $('cats').querySelector('tbody');
+  const chart = $('chart');
+  const charted = R.categories.filter((c) => c.comparables > 0 && c.category !== 'CEX' && c.pre_token > 0).slice(0, 10);
+  const maxMult = Math.max(...charted.map((c) => c.shrunk_multiple), 0.01);
+  for (const c of charted) {
+    const row = el('div', 'chart-row');
+    const label = el('span', 'cl', c.category);
+    const track = el('span', 'ct');
+    const fill = el('i');
+    fill.style.width = `${Math.max(2, Math.round((c.shrunk_multiple / maxMult) * 100))}%`;
+    track.append(fill);
+    const value = el('span', 'cv', `${c.shrunk_multiple.toFixed(2)}×`);
+    const n = el('span', 'cn', `${c.comparables} comp.`);
+    row.append(label, track, value, n);
+    chart.append(row);
+  }
   for (const c of R.categories.slice(0, 16)) {
     const tr = el('tr');
     tr.append(el('td', null, c.category));

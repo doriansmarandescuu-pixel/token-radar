@@ -69,7 +69,7 @@ export const MODEL: ModelConstants = {
 
 export const MODEL_VERSION = 'radar-2 comparables';
 
-export const EARLY_ROWS = 200;
+export const EARLY_ROWS = 400;
 export const LIVE_ROWS = 60;
 
 export interface FarmStep {
